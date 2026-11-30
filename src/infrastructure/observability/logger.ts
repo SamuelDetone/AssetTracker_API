@@ -9,9 +9,11 @@ export const logger = pino({
   redact: {
     paths: [
       'req.headers.authorization',
+      'req.headers.cookie',
       'req.body.password',
       'req.body.token',
       'req.body.refreshToken',
+      'res.headers["set-cookie"]',
       'body.password',
       'body.token',
       'body.refreshToken',
