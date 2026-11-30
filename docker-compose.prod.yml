@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: assettracker-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PROD_POSTGRES_USER:-assettracker_prod}
+      POSTGRES_PASSWORD: ${PROD_POSTGRES_PASSWORD:-assettracker_prod_password}
+      POSTGRES_DB: ${PROD_POSTGRES_DB:-assettracker_prod}
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: assettracker-api-prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '${PROD_PORT:-3333}:3333'
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: postgresql://${PROD_POSTGRES_USER:-assettracker_prod}:${PROD_POSTGRES_PASSWORD:-assettracker_prod_password}@postgres:5432/${PROD_POSTGRES_DB:-assettracker_prod}?schema=public
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET deve ser definido no ambiente.}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET deve ser definido no ambiente.}
+      USE_EXTERNAL_MARKET_API: ${USE_EXTERNAL_MARKET_API:-true}
+      MARKET_API_BASE_URL: ${MARKET_API_BASE_URL:-https://query1.finance.yahoo.com/v7/finance}
+
+volumes:
+  postgres_data_prod:
