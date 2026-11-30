@@ -349,6 +349,29 @@ export const openApiDocument = {
         },
       },
     },
+    '/api/v1/investors/{investorId}/holdings/{holdingId}': {
+      delete: {
+        tags: ['Investors'],
+        summary: 'Remove um ativo da carteira do investidor',
+        description:
+          'Desativa o holding na carteira ativa. Requer o token do proprio investidor ou de um administrador.',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { $ref: '#/components/parameters/InvestorId' },
+          { $ref: '#/components/parameters/HoldingId' },
+        ],
+        responses: {
+          '204': {
+            description: 'Ativo removido da carteira ativa.',
+          },
+          '400': { $ref: '#/components/responses/BadRequest' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '403': { $ref: '#/components/responses/Forbidden' },
+          '404': { $ref: '#/components/responses/NotFound' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
+        },
+      },
+    },
     '/api/v1/investors/{investorId}/role': {
       patch: {
         tags: ['Investors'],
@@ -428,6 +451,16 @@ export const openApiDocument = {
           type: 'string',
           format: 'uuid',
           example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        },
+      },
+      HoldingId: {
+        in: 'path',
+        name: 'holdingId',
+        required: true,
+        schema: {
+          type: 'string',
+          format: 'uuid',
+          example: 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
         },
       },
     },

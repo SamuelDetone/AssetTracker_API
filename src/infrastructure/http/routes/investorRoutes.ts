@@ -7,6 +7,7 @@ import { validateRequest } from '../middlewares/validateRequest.js';
 import {
   addHoldingSchema,
   createInvestorSchema,
+  investorHoldingParamsSchema,
   investorIdParamsSchema,
   updateInvestorRoleSchema,
 } from '../schemas/investorSchemas.js';
@@ -44,6 +45,12 @@ investorRoutes.get(
   ensureAuthenticated,
   validateRequest({ params: investorIdParamsSchema }),
   investorController.listPortfolio,
+);
+investorRoutes.delete(
+  '/investors/:investorId/holdings/:holdingId',
+  ensureAuthenticated,
+  validateRequest({ params: investorHoldingParamsSchema }),
+  investorController.removeHolding,
 );
 
 export { investorRoutes };

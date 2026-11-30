@@ -1,6 +1,7 @@
 import { Asset } from '../../../domain/entities/Asset.js';
 import { CreateHoldingInput, Holding } from '../../../domain/entities/Holding.js';
 import { IHoldingRepository } from '../../../domain/repositories/IHoldingRepository.js';
+import { IHoldingRemovalRepository } from '../../../domain/repositories/IHoldingRemovalRepository.js';
 import { prisma } from './client.js';
 
 type PrismaHolding = {
@@ -20,7 +21,7 @@ type PrismaHolding = {
   };
 };
 
-export class PrismaHoldingRepository implements IHoldingRepository {
+export class PrismaHoldingRepository implements IHoldingRepository, IHoldingRemovalRepository {
   async create(data: CreateHoldingInput): Promise<Holding> {
     const holding = await prisma.holding.create({
       data: {
@@ -60,6 +61,29 @@ export class PrismaHoldingRepository implements IHoldingRepository {
     });
 
     return holdings.map(this.mapPrismaHoldingToDomain);
+  }
+
+  async findById(id: string): Promise<Holding | null> {
+    const holding = await prisma.holding.findUnique({
+      where: { id },
+      include: { asset: true },
+    });
+
+    return holding ? this.mapPrismaHoldingToDomain(holding) : null;
+  }
+
+  async deactivateById(id: string): Promise<boolean> {
+    const result = await prisma.holding.updateMany({
+      where: {
+        id,
+        active: true,
+      },
+      data: {
+        active: false,
+      },
+    });
+
+    return result.count === 1;
   }
 
   private mapPrismaHoldingToDomain(holding: PrismaHolding): Holding {

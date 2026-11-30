@@ -1,6 +1,7 @@
 import { AddHoldingToPortfolioUseCase } from '../../application/use-cases/AddHoldingToPortfolioUseCase.js';
 import { CreateInvestorUseCase } from '../../application/use-cases/CreateInvestorUseCase.js';
 import { ListInvestorPortfolioUseCase } from '../../application/use-cases/ListInvestorPortfolioUseCase.js';
+import { RemoveHoldingFromPortfolioUseCase } from '../../application/use-cases/RemoveHoldingFromPortfolioUseCase.js';
 import { UpdateInvestorRoleUseCase } from '../../application/use-cases/UpdateInvestorRoleUseCase.js';
 import { PrismaAssetRepository } from '../../infrastructure/database/prisma/PrismaAssetRepository.js';
 import { PrismaHoldingRepository } from '../../infrastructure/database/prisma/PrismaHoldingRepository.js';
@@ -25,6 +26,7 @@ export function makeInvestorController(): InvestorController {
       marketDataGateway,
     ),
     new ListInvestorPortfolioUseCase(investorRepository, holdingRepository),
+    new RemoveHoldingFromPortfolioUseCase(investorRepository, holdingRepository),
     new UpdateInvestorRoleUseCase(investorRepository),
   );
 }

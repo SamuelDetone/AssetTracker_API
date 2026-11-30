@@ -22,6 +22,10 @@ export const investorIdParamsSchema = z.object({
   investorId: z.string().uuid('O id do investidor deve ser um UUID valido.'),
 });
 
+export const investorHoldingParamsSchema = investorIdParamsSchema.extend({
+  holdingId: z.string().uuid('O id do holding deve ser um UUID valido.'),
+});
+
 export const updateInvestorRoleSchema = z.object({
   role: z.enum(['USER', 'ADMIN']),
 });
@@ -38,4 +42,5 @@ export const addHoldingSchema = z.object({
 
 export type CreateInvestorSchema = z.infer<typeof createInvestorSchema>;
 export type InvestorIdParamsSchema = z.infer<typeof investorIdParamsSchema>;
+export type InvestorHoldingParamsSchema = z.infer<typeof investorHoldingParamsSchema>;
 export type AddHoldingSchema = z.infer<typeof addHoldingSchema>;
