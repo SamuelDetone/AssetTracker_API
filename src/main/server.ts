@@ -1,5 +1,6 @@
 import { env } from '../infrastructure/config/env.js';
 import { prisma } from '../infrastructure/database/prisma/client.js';
+import { logger } from '../infrastructure/observability/logger.js';
 import { app } from './app.js';
 
 const port = env.PORT;
@@ -7,7 +8,7 @@ const shutdownTimeoutMs = 10_000;
 let isShuttingDown = false;
 
 const server = app.listen(port, () => {
-  console.info(`AssetTracker API running on port ${port}`);
+  logger.info({ port, environment: env.NODE_ENV }, 'AssetTracker API running');
 });
 
 async function gracefulShutdown(signal: string): Promise<void> {
@@ -16,10 +17,10 @@ async function gracefulShutdown(signal: string): Promise<void> {
   }
 
   isShuttingDown = true;
-  console.warn(`Received ${signal}. Closing HTTP server and database connections...`);
+  logger.warn({ signal }, 'Closing HTTP server and database connections');
 
   const forceShutdown = setTimeout(() => {
-    console.error('Shutdown timeout exceeded. Forcing process exit.');
+    logger.error('Shutdown timeout exceeded. Forcing process exit.');
     process.exit(1);
   }, shutdownTimeoutMs);
 
@@ -30,12 +31,12 @@ async function gracefulShutdown(signal: string): Promise<void> {
       .$disconnect()
       .then(() => {
         clearTimeout(forceShutdown);
-        console.info('AssetTracker API shut down safely.');
+        logger.info('AssetTracker API shut down safely.');
         process.exit(error ? 1 : 0);
       })
       .catch((disconnectError: unknown) => {
         clearTimeout(forceShutdown);
-        console.error('Failed to close Prisma connection.', disconnectError);
+        logger.error({ err: disconnectError }, 'Failed to close Prisma connection');
         process.exit(1);
       });
   });

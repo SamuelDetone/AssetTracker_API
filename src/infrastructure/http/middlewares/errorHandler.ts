@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 
 import { AppError } from '../../../domain/errors/AppError.js';
 import { mapPrismaError } from '../../database/prisma/prismaErrorMapper.js';
+import { logger } from '../../observability/logger.js';
 
 type BodyParserError = Error & {
   type?: string;
@@ -10,7 +11,7 @@ type BodyParserError = Error & {
 
 export function errorHandler(
   error: Error,
-  _request: Request,
+  request: Request,
   response: Response,
   _next: NextFunction,
 ): Response {
@@ -62,7 +63,14 @@ export function errorHandler(
     });
   }
 
-  console.error(error);
+  logger.error(
+    {
+      err: error,
+      method: request.method,
+      path: request.originalUrl,
+    },
+    'Unhandled request error',
+  );
 
   return response.status(500).json({
     status: 'error',
