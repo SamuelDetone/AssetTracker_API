@@ -1,5 +1,6 @@
 import { AddHoldingToPortfolioUseCase } from '@application/use-cases/AddHoldingToPortfolioUseCase.js';
 import { ListInvestorPortfolioUseCase } from '@application/use-cases/ListInvestorPortfolioUseCase.js';
+import { RemoveHoldingFromPortfolioUseCase } from '@application/use-cases/RemoveHoldingFromPortfolioUseCase.js';
 import { SearchMarketAssetUseCase } from '@application/use-cases/SearchMarketAssetUseCase.js';
 import { InMemoryAssetRepository } from '@tests/mocks/in-memory-asset-repository.js';
 import { InMemoryHoldingRepository } from '@tests/mocks/in-memory-holding-repository.js';
@@ -111,6 +112,37 @@ describe('casos de uso de carteira e mercado', () => {
 
     await expect(sut.execute(investorId)).resolves.toHaveLength(1);
     await expect(sut.execute('missing')).rejects.toMatchObject({
+      statusCode: 404,
+    });
+  });
+
+  it('desativa um ativo da carteira sem apagar o historico', async () => {
+    const holding = await holdingRepository.create({
+      investorId,
+      assetTicker: 'AAPL',
+      quantity: 3,
+    });
+    const sut = new RemoveHoldingFromPortfolioUseCase(investorRepository, holdingRepository);
+
+    await expect(sut.execute({ investorId, holdingId: holding.id })).resolves.toBeUndefined();
+    await expect(holdingRepository.listActiveByInvestorId(investorId)).resolves.toHaveLength(0);
+    await expect(holdingRepository.findById(holding.id)).resolves.toEqual(
+      expect.objectContaining({ active: false }),
+    );
+  });
+
+  it('rejeita remocao de holding inexistente ou pertencente a outro investidor', async () => {
+    const foreignHolding = await holdingRepository.create({
+      investorId: 'another-investor-id',
+      assetTicker: 'MCHI',
+      quantity: 1,
+    });
+    const sut = new RemoveHoldingFromPortfolioUseCase(investorRepository, holdingRepository);
+
+    await expect(sut.execute({ investorId, holdingId: 'missing' })).rejects.toMatchObject({
+      statusCode: 404,
+    });
+    await expect(sut.execute({ investorId, holdingId: foreignHolding.id })).rejects.toMatchObject({
       statusCode: 404,
     });
   });
