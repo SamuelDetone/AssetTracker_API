@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/main/server.ts",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
     "lint": "eslint src tests jest.config.ts --ext .ts --max-warnings=0",
     "lint:fix": "eslint src tests jest.config.ts --ext .ts --fix",
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"jest.config.ts\"",
@@ -47,6 +47,7 @@
     "swagger-autogen": "^2.23.7",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
+    "tsc-alias": "^1.9.12",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3"
   },
