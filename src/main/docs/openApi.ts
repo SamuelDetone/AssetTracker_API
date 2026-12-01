@@ -8,8 +8,8 @@ export const openApiDocument = {
   },
   servers: [
     {
-      url: 'http://localhost:3333',
-      description: 'Ambiente local',
+      url: '/',
+      description: 'Ambiente atual',
     },
   ],
   tags: [
