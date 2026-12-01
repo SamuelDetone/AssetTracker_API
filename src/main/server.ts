@@ -7,7 +7,7 @@ const port = env.PORT;
 const shutdownTimeoutMs = 10_000;
 let isShuttingDown = false;
 
-const server = app.listen(port, () => {
+const server = app.listen(port, '0.0.0.0', () => {
   logger.info({ port, environment: env.NODE_ENV }, 'AssetTracker API running');
 });
 
